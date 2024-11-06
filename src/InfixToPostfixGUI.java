@@ -159,3 +159,46 @@ public class InfixToPostfixGUI extends JFrame {
     private boolean isOperator(String token) {
         return token.equals("+") || token.equals("-") || token.equals("*") || token.equals("/") || token.equals("^");
     }
+
+    /**
+     * If the operator is + or -, return precedence level 1.
+     * If the operator is * or /, return precedence level 2.
+     * If the operator is ^, return precedence level 3.
+     * Return precedence level 0 for invalid operators or unrecognized inputs.
+     */
+    private int precedence(String operator) {
+        switch (operator) {
+            case "+":
+            case "-":
+                return 1;
+            case "*":
+            case "/":
+                return 2;
+            case "^":
+                return 3;
+            default:
+                return 0;
+        }
+    }
+
+    /**
+     * Add a new row to the tableModel with the step, token, output, and stack as column values.
+     */
+    private void addRowToTable(int step, String token, String output, String stack) {
+        tableModel.addRow(new Object[]{step, token, output, stack});
+    }
+
+    /**
+     * Use SwingUtilities.invokeLater() to ensure that the GUI creation runs on the Event Dispatch Thread (EDT).
+     * Create a new instance of InfixToPostfixGUI with null as the mainFrame argument and set the GUI visible.
+     */
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+                new InfixToPostfixGUI(null).setVisible(true);
+            }
+        });
+    }
+
+}
