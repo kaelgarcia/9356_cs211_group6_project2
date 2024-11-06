@@ -1,3 +1,152 @@
+
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+/**
+ * Algorithm:
+ *
+ * 1. Begin by initializing an empty stack to hold operands during the evaluation process.
+ * 2. Split the input postfix expression into individual tokens based on spaces.
+ * 3. Iterate through each token in the postfix expression:
+ *     a. If the token is an operand (e.g., a number), push it onto the stack.
+ *     b. If the token is an operator (e.g., +, -, *, /, ^), pop the top two operands from the stack.
+ *     c. Apply the operator to the two operands, then push the result of the operation back onto the stack.
+ * 4. After processing all the tokens, the stack should contain a single value, which represents the result of the postfix expression.
+ * 5. Display the final result to the user.
+ *
+ */
+
+
+/**
+ * Set the title of the frame to "Postfix Expression Evaluator."
+ * Set the size of the frame to 600x400 and define it to close when the user exits.
+ * Set the layout of the frame to BorderLayout.
+ * Create the input panel using FlowLayout:
+ * Add a label for "Enter Postfix Expression."
+ * Add a text field for user input.
+ * Add "Evaluate," "Clear," and "Back" buttons.
+ * Create a result table with column headers ("Step", "Token", "Stack Status", "Operation", "Result").
+ * Add the result table to a scroll pane and set it in the center of the layout.
+ * Add action listeners to the buttons:
+ * For "Evaluate": validate the postfix expression, and if valid, evaluate it.
+ * For "Clear": clear the input field and the result table.
+ * For "Back": return to the main frame and close the current frame.
+ */
+public class PostfixEvaluatorGUI extends JFrame {
+    // GUI Components
+    private JTextField inputField;
+    private JButton evaluateButton;
+    private JButton clearButton;
+    private JTable resultTable;
+    private DefaultTableModel tableModel;
+    private JFrame mainFrame;
+
+    public PostfixEvaluatorGUI(JFrame mainFrame) {
+        this.mainFrame = mainFrame;
+        // Set up the frame
+        setTitle("Postfix Expression Evaluator");
+        setSize(600, 400);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLayout(new BorderLayout());
+
+        // Input Panel
+        JPanel inputPanel = new JPanel(new FlowLayout());
+        JLabel inputLabel = new JLabel("Enter Postfix Expression:");
+        inputField = new JTextField(20);
+        evaluateButton = new JButton("Evaluate");
+        clearButton = new JButton("Clear");
+        JButton backButton = new JButton("Back");
+
+        inputPanel.add(inputLabel);
+        inputPanel.add(inputField);
+        inputPanel.add(evaluateButton);
+        inputPanel.add(clearButton);
+        inputPanel.add(backButton);
+        add(inputPanel, BorderLayout.NORTH);
+
+        // Result Table Panel
+        String[] columnNames = {"Step", "Token", "Stack Status", "Operation", "Result"};
+        tableModel = new DefaultTableModel(columnNames, 0);
+        resultTable = new JTable(tableModel);
+
+        JScrollPane tableScrollPane = new JScrollPane(resultTable);
+        add(tableScrollPane, BorderLayout.CENTER);
+
+        // Button Actions
+        evaluateButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                String expression = inputField.getText();
+                // Validate the postfix expression using regex
+                if (!isValidPostfixExpression(expression)) {
+                    JOptionPane.showMessageDialog(null, "Invalid input! Please enter a valid postfix expression.",
+                            "Error", JOptionPane.ERROR_MESSAGE);
+                } else {
+                    evaluatePostfix(expression);
+                }
+            }
+        });
+        clearButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                inputField.setText("");
+                tableModel.setRowCount(0); // Clear the table
+            }
+        });
+
+        backButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                mainFrame.setVisible(true);
+                dispose();
+            }
+        });
+    }
+
+    /**
+     * Define a regular expression pattern to match valid postfix expressions.
+     * If the input expression does not match the pattern, return false.
+     * Call hasValidOperandOperatorRatio to check the balance between operands and operators.
+     * If the operand-operator ratio is valid, return true; otherwise, return false.
+     */
+
+    private boolean isValidPostfixExpression(String expression) {
+        String regex = "^(\\d+\\s)*\\d+\\s*([+\\-*/^]\\s*(\\d+\\s)*)*$";
+        // Check if the expression matches the pattern
+        if (!expression.matches(regex)) {
+            return false;
+        }
+        // Check if there are enough operands and operators
+        return hasValidOperandOperatorRatio(expression);
+    }
+
+    /**
+     * Split the expression into tokens using spaces as delimiters.
+     * Initialize operandCount to 0.
+     * For each token:
+     * If it is an operand, increase operandCount.
+     * If it is an operator, ensure there are at least two operands on the stack. If not, return false.
+     * After applying the operator, decrease operandCount.
+     * At the end, ensure that the final operand count is exactly 1. Return true if it is, otherwise false.
+     */
+    private boolean hasValidOperandOperatorRatio(String expression) {
+        String[] tokens = expression.trim().split("\\s+");
+        int operandCount = 0;
+        for (String token : tokens) {
+            if (isOperand(token)) {
+                operandCount++;
+            } else if (isOperator(token)) {
+                if (operandCount < 2) {
+                    return false;  // Not enough operands for the operator
+                }
+                operandCount--;  // After applying an operator, two operands become one result
+            }
+        }
+        return operandCount == 1; // Final count must be one for valid expression
+    }
     /**
      * Clear the result table.
      * Split the postfix expression into tokens.
